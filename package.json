@@ -50,5 +50,10 @@
     "@testing-library/react-native": "^14.1.1",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.18"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.0.3",
+    "parse5": "^8.1.1"
   }
 }
