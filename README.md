@@ -6,6 +6,12 @@ Version actuelle : **1.1.0** · 18 suites de tests, 85 tests.
 
 Projet du cours de développement mobile (React Native).
 
+| Aujourd'hui | Historique | Exercices |
+|---|---|---|
+| <img src="docs/captures/aujourdhui.png" width="240" alt="Écran Aujourd'hui : calories, macros, eau et corps en 3D"> | <img src="docs/captures/historique.png" width="240" alt="Écran Historique : calories et macros sur 7 jours"> | <img src="docs/captures/exercices.png" width="240" alt="Écran Exercices : recherche dans le catalogue"> |
+
+*Captures de la version web, avec les données de démonstration de l'application.*
+
 ## Fonctionnalités
 
 - Compte local (inscription, connexion, mot de passe salé + haché, verrouillage après 5 échecs, suppression du compte)

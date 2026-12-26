@@ -2,7 +2,7 @@
 
 **Établissement** : EMSI — Campus Casa Anfa · **Classe** : 4IIRA G1 · **Année** : 2026-2027
 **Module** : Développement mobile (React Native) · **Encadrante** : Mme Fatima Zahra Fagroud
-**Dépôt GitHub (privé)** : https://github.com/elyazghiabdellah05-code/Mizane
+**Dépôt GitHub (public)** : https://github.com/elyazghiabdellah05-code/Mizane
 **Projet Expo** : organisation `abdo05s-team` (projet `mizane`)
 
 ## Membres
