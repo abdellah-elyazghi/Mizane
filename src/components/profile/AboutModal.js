@@ -11,6 +11,9 @@ import {
   LINKS,
   OPEN_FOOD_FACTS_CREDIT,
   PRIVACY_POINTS,
+  TAGLINE,
+  WHATS_NEW,
+  DATA_CREDITS,
 } from '../../constants/about';
 import PrimaryButton from '../PrimaryButton';
 import Rule from '../Rule';
@@ -49,8 +52,15 @@ export default function AboutModal({ visible, onClose }) {
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={[typography.title, { color: colors.label }]}>Mizane</Text>
           <Text style={[typography.footnote, typography.tabular, { color: colors.secondaryLabel }]}>
-            Version {VERSION} · Votre balance nutritionnelle au quotidien
+            Version {VERSION} · {TAGLINE}
           </Text>
+
+          <Title>{`Nouveautés de la version ${VERSION}`}</Title>
+          {WHATS_NEW.map((n) => (
+            <Text key={n} style={[typography.body, styles.point, { color: colors.label }]}>
+              • {n}
+            </Text>
+          ))}
 
           <Title>Le projet</Title>
           <Text style={[typography.body, { color: colors.label }]}>{SCHOOL.name}</Text>
@@ -67,10 +77,16 @@ export default function AboutModal({ visible, onClose }) {
             </View>
           ))}
 
-          <Title>Données produits</Title>
+          <Title>Sources des données</Title>
           <Text style={[typography.body, { color: colors.label }]}>{OPEN_FOOD_FACTS_CREDIT}</Text>
+          {DATA_CREDITS.map((c) => (
+            <Text key={c} style={[typography.body, styles.point, { color: colors.label }]}>
+              • {c}
+            </Text>
+          ))}
           <LinkRow label="Open Food Facts" url={LINKS.openFoodFacts} />
           <LinkRow label="Licence ODbL" url={LINKS.odbl} />
+          <LinkRow label="Catalogue d’exercices (free-exercise-db)" url={LINKS.exerciseDb} />
 
           <Title>Confidentialité et sécurité</Title>
           {PRIVACY_POINTS.map((p) => (
@@ -79,6 +95,12 @@ export default function AboutModal({ visible, onClose }) {
             </Text>
           ))}
           <LinkRow label="Politique de sécurité (dépôt GitHub)" url={LINKS.securityPolicy} />
+
+          <Title>Code source</Title>
+          <Text style={[typography.body, { color: colors.label }]}>
+            Projet pédagogique open source (licence MIT). Les valeurs nutritionnelles et les calories brûlées sont indicatives.
+          </Text>
+          <LinkRow label="Dépôt GitHub de Mizane" url={LINKS.sourceCode} />
 
           <PrimaryButton title="Fermer" onPress={onClose} variant="outline" style={styles.close} />
         </ScrollView>

@@ -340,6 +340,10 @@ for (const [r, o] of [[0.3, 0.55], [0.38, 0.22]]) {
 const FOCUS = { cerveau: [1.66, 1.35], muscles: [1.27, 2.5], abdomen: [1.11, 1.55], reins: [1.09, 1.55], corps: [0.9, 3.95] };
 let selected = 'muscles', focus = 'corps', paused = false;
 let angle = 0.35, velocity = 0, dragging = false, lastX = 0, moved = 0, idle = 0;
+// Zoom : multiplicateur de la distance de la caméra (0,35 = très près, 1 = vue normale, 1,3 = plus loin).
+const ZOOM_MIN = 0.35, ZOOM_MAX = 1.3;
+let zoom = 1, zoomCmdId = 0, pinching = false, pinchStart = 0, pinchZoom = 1;
+const clampZoom = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 const look = V(0, 0.9, 0);
 let distance = 3.95;
 
@@ -351,7 +355,13 @@ window.__body = (state) => {
     })
   );
   if (state.selected) selected = state.selected;
-  if (state.focus && state.focus !== focus) { focus = state.focus; idle = 10; velocity = 0; }
+  if (state.focus && state.focus !== focus) { focus = state.focus; idle = 10; velocity = 0; zoom = 1; }
+  if (state.zoomCmd && state.zoomCmd.id !== zoomCmdId) {
+    zoomCmdId = state.zoomCmd.id;
+    if (state.zoomCmd.dir === 'in') zoom = clampZoom(zoom * 0.75);
+    else if (state.zoomCmd.dir === 'out') zoom = clampZoom(zoom / 0.75);
+    else zoom = 1;
+  }
   if (state.layers) Object.entries(state.layers).forEach(([name, on]) => {
     if (name === 'skin') skin.visible = on; else if (layers[name]) layers[name].visible = on;
   });
@@ -363,16 +373,19 @@ window.addEventListener('message', (e) => {
 
 const el = renderer.domElement;
 const raycaster = new THREE.Raycaster();
-el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; moved = 0; velocity = 0; el.setPointerCapture(e.pointerId); });
+el.addEventListener('pointerdown', (e) => {
+  if (pinching) return;
+  dragging = true; lastX = e.clientX; moved = 0; velocity = 0; el.setPointerCapture(e.pointerId);
+});
 el.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
+  if (!dragging || pinching) return;
   const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
   velocity = dx * 0.012; angle += velocity; idle = 0;
 });
 el.addEventListener('pointercancel', () => { dragging = false; });
 el.addEventListener('pointerup', (e) => {
   dragging = false;
-  if (moved > 6) return;
+  if (moved > 6 || pinching) return;
   const r = el.getBoundingClientRect();
   raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
   const visible = Object.values(zones).flat().filter((m) => m.parent.visible);
@@ -381,6 +394,31 @@ el.addEventListener('pointerup', (e) => {
   const hit = hits.find((h) => h.object.userData.zone !== 'muscles') || hits[0];
   if (hit) send({ type: 'select', zone: hit.object.userData.zone });
 });
+
+// Zoom : molette (ordinateur), pincement à deux doigts (téléphone) et boutons + / − de l'application.
+el.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoom = clampZoom(zoom * Math.exp(e.deltaY * 0.0015));
+}, { passive: false });
+
+const touchGap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+el.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    pinching = true; dragging = false; velocity = 0; moved = 99;
+    pinchStart = touchGap(e.touches) || 1; pinchZoom = zoom;
+    e.preventDefault();
+  }
+}, { passive: false });
+el.addEventListener('touchmove', (e) => {
+  if (!pinching || e.touches.length < 2) return;
+  e.preventDefault();
+  // Doigts qui s'écartent : on s'approche (zoom plus petit) ; qui se rapprochent : on s'éloigne.
+  zoom = clampZoom(pinchZoom * (pinchStart / Math.max(touchGap(e.touches), 1)));
+  idle = 0;
+}, { passive: false });
+const endPinch = (e) => { if (e.touches.length < 2) pinching = false; };
+el.addEventListener('touchend', endPinch);
+el.addEventListener('touchcancel', endPinch);
 
 let width = 0, height = 0;
 function resize() {
@@ -412,7 +450,7 @@ renderer.setAnimationLoop(() => {
   const [y, d] = FOCUS[focus] || FOCUS.corps;
   const ease = 1 - Math.pow(0.002, dt);
   look.y += (y - look.y) * ease;
-  distance += (d - distance) * ease;
+  distance += (Math.max(d * zoom, 0.8) - distance) * ease;
   camera.position.set(0, look.y + 0.04, distance);
   camera.lookAt(look);
   const beat = Math.pow(Math.max(0, Math.sin(time.value * 7)), 8);

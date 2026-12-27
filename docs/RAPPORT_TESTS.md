@@ -1,6 +1,6 @@
 # Rapport de tests — Mizane
 
-## 1. Tests automatisés (Jest) — 85 tests, 18 suites
+## 1. Tests automatisés (Jest) — 93 tests, 19 suites
 
 | Suite | Ce qui est vérifié |
 |---|---|
@@ -22,8 +22,9 @@
 | `exportCsv.test.js` | neutralisation des formules, guillemets et retours à la ligne, en-tête et colonne des fibres |
 | `microsAndStreak.test.js` | cumul sucres / sel / fibres avec filtre de date, série de jours consécutifs |
 | `bodyImpact3D.test.js` | couleur des zones de la vue 3D selon le pourcentage de l'objectif ou de la limite |
+| `reminderTimes.test.js` | lecture des heures saisies (`8:30`, `8h30`, `7h`), refus des heures impossibles, tri et suppression des doublons, limite de 8 horaires, trois horaires de repas, valeurs par défaut |
 
-Commande : `npm test`. Résultat à la livraison : **85/85 réussis** (vérifié sur `main` après la PR n°10, sur deux ordinateurs). Aucun test automatisé ne couvre encore les exercices, le bilan du jour (`dailyBalance`) ni la vue Analytics (`analytics`) : ils sont couverts par les tests manuels 42 à 47. Le bundle Android se génère sans erreur (`npx expo export --platform android`).
+Commande : `npm test`. Résultat à la livraison : **93/93 réussis**, dans 19 suites (vérifié en version 1.2.0 ; l'export Android `npx expo export --platform android` se génère sans erreur). Aucun test automatisé ne couvre encore les exercices, le bilan du jour (`dailyBalance`) ni la vue Analytics (`analytics`) : ils sont couverts par les tests manuels 42 à 47. Le bundle Android se génère sans erreur (`npx expo export --platform android`).
 
 ## 2. Tests manuels à exécuter sur téléphone (à cocher par le groupe)
 
@@ -56,7 +57,7 @@ Commande : `npm test`. Résultat à la livraison : **85/85 réussis** (vérifié
 | 25 | Profil → Exporter en PDF, période 7 jours | PDF ouvert via le partage, jours et totaux corrects | ☐ |
 | 26 | Export PDF 30 jours et Tout | Les deux périodes fonctionnent | ☐ |
 | 27 | Export PDF sans repas | Texte « Aucun repas enregistré sur cette période » | ☐ |
-| 28 | Profil, tout en bas : À propos de Mizane | Version 1.1.0, 3 noms, encadrante, mention ODbL | ☐ |
+| 28 | Profil, tout en bas : À propos de Mizane | Version 1.2.0, nouveautés, 3 noms, encadrante, sources des données dont ODbL | ☐ |
 | 29 | Liens de la fenêtre À propos | Open Food Facts et ODbL s'ouvrent dans le navigateur | ☐ |
 | 30 | Aujourd'hui avec des repas dans les jours précédents | Bouton de copie visible à côté de Combos | ☐ |
 | 31 | Copier un jour depuis la liste | Tous ses repas ajoutés au jour affiché, message de confirmation, totaux mis à jour | ☐ |
@@ -68,7 +69,7 @@ Commande : `npm test`. Résultat à la livraison : **85/85 réussis** (vérifié
 | 37 | Ajouter un plat marocain avec une portion usuelle | Valeurs recalculées selon la portion, repas ajouté | ☐ |
 | 38 | Ajout rapide avec protéines, glucides et lipides | Repas créé, macros comptées dans les totaux | ☐ |
 | 39 | Glisser un repas vers la gauche | Confirmation avant suppression ; annuler le conserve | ☐ |
-| 40 | Aujourd'hui : corps 3D, changer de couche et simuler des protéines | Couleurs de la zone mises à jour, rien d'enregistré | ☐ |
+| 40 | Aujourd'hui : corps 3D, changer de couche et toucher un organe | Zone sélectionnée, texte de la zone mis à jour, plus aucun bouton de simulation | ☐ |
 | 41 | Corps 3D sur un appareil sans WebGL | Repli SVG affiché, pas de plantage | ☐ |
 | 42 | Onglet Exercices avec connexion | Liste d'exercices avec images ; recherche « squat » et filtre par muscle fonctionnent | ☐ |
 | 43 | Onglet Exercices en mode avion (première ouverture) | Message « Impossible de charger les exercices », pas de plantage | ☐ |
@@ -76,10 +77,16 @@ Commande : `npm test`. Résultat à la livraison : **85/85 réussis** (vérifié
 | 45 | Retour sur Aujourd'hui | Section EXERCICE avec la séance, carte Bilan du jour : repas − exercices = net, état déficit / objectif atteint / surplus cohérent | ☐ |
 | 46 | Supprimer la séance (croix) | Séance retirée, bilan recalculé | ☐ |
 | 47 | Historique → Advanced, 7 puis 28 jours | Trois graphiques (calories, macros, poids) ; sélecteur Classique / Advanced sans perte de saisie | ☐ |
+| 48 | Onglet Exercices à la première ouverture | La liste complète s'affiche, le champ de recherche est vide (pas de « squat » prérempli) | ☐ |
+| 49 | Profil → Rappels : activer l'hydratation, ouvrir *Horaires d'hydratation*, régler 3 horaires proches (par exemple dans 2, 4 et 6 minutes), enregistrer | Les horaires apparaissent sous le titre de la ligne ; les notifications arrivent aux heures choisies (APK) | ☐ |
+| 50 | Horaires : écrire « 25:00 » puis « 8:5 » ; ajouter deux fois la même heure | Messages d'erreur sous le champ, rien n'est enregistré ; 8 horaires maximum ; *Rétablir* remet les valeurs par défaut | ☐ |
+| 51 | Corps 3D : pincer à deux doigts, puis utiliser + / − et le bouton de remise à zéro | La silhouette se rapproche et s'éloigne, sans dépasser les limites ; changer de zone remet le zoom à 1 ; le défilement de la page reste possible en dehors de la scène | ☐ |
+| 52 | Profil → Revoir la présentation | 5 pages : bienvenue, scan et recherche, exercices et bilan, corps 3D, données ; « Commencer » à la dernière | ☐ |
+| 53 | Profil → À propos de Mizane | Version 1.2.0, nouveautés, sources des données, lien vers le dépôt GitHub qui s'ouvre | ☐ |
 
 ## 3. Limites connues
 - Les écrans n'ont pas été testés visuellement par automatisation : le tableau du §2 sert à le faire.
 - Les rappels sont limités dans Expo Go sur Android.
-- Les exercices, le bilan du jour et la vue Analytics n'ont pas encore de tests automatisés (tests manuels 42 à 47).
+- Les exercices, le bilan du jour, la vue Analytics et le zoom 3D n'ont pas encore de tests automatisés (tests manuels 42 à 47 et 51).
 - Les séances d'exercice sont communes à tous les comptes de l'appareil et absentes des sauvegardes et exports.
 - Open Food Facts : la qualité des données dépend des contributeurs ; certains produits n'ont pas de calories (écran « incomplet »).
