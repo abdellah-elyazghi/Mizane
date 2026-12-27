@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Circle, Ellipse, Defs, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../context/ThemeContext';
@@ -29,14 +30,13 @@ export default function BodyImpact3D({
 }) {
   const { colors } = useTheme();
   const [selectedZone, setSelectedZone] = useState('muscles');
-  const [simProtein, setSimProtein] = useState(0);
-  const [simCups, setSimCups] = useState(0);
   const [focus, setFocus] = useState('corps');
+  const [zoomCmd, setZoomCmd] = useState({ id: 0, dir: 'reset' });
   const [layers, setLayers] = useState({ skin: true, nerves: true, muscles: true, organs: true, bones: true });
   const [no3D, setNo3D] = useState(false);
 
-  const effProtein = (totals.protein || 0) + simProtein;
-  const effCups = (waterCups || 0) + simCups;
+  const effProtein = totals.protein || 0;
+  const effCups = waterCups || 0;
   const effLiters = effCups * 0.25;
   const goalLiters = waterGoalCups * 0.25;
 
@@ -109,8 +109,14 @@ export default function BodyImpact3D({
       selected: selectedZone,
       focus,
       layers,
+      zoomCmd,
     };
-  }, [cerveau, muscles, abdomen, reins, selectedZone, focus, layers]);
+  }, [cerveau, muscles, abdomen, reins, selectedZone, focus, layers, zoomCmd]);
+
+  const zoom = useCallback((dir) => {
+    Haptics.selectionAsync?.();
+    setZoomCmd((c) => ({ id: c.id + 1, dir }));
+  }, []);
 
   return (
     <View style={[styles.card, { backgroundColor: colors.elevated, borderColor: colors.hairline }]}>
@@ -213,9 +219,29 @@ export default function BodyImpact3D({
         </View>
       ) : (
         <>
-          <Body3DViewer state={viewerState} onSelect={selectZone} onError={fail3D} height={460} />
+          <View>
+            <Body3DViewer state={viewerState} onSelect={selectZone} onError={fail3D} height={460} />
+            <View style={styles.zoomBar}>
+              {[
+                { dir: 'in', icon: 'add', label: 'Zoomer' },
+                { dir: 'out', icon: 'remove', label: 'Dézoomer' },
+                { dir: 'reset', icon: 'contract-outline', label: 'Rétablir le zoom' },
+              ].map(({ dir, icon, label }) => (
+                <Pressable
+                  key={dir}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => zoom(dir)}
+                  hitSlop={4}
+                  style={({ pressed }) => [styles.zoomBtn, pressed && { opacity: 0.6 }]}
+                >
+                  <Ionicons name={icon} size={20} color="#EDEBE3" />
+                </Pressable>
+              ))}
+            </View>
+          </View>
           <Text style={[typography.footnote, { color: colors.secondaryLabel, marginTop: spacing.xs }]}>
-            Glissez pour tourner · touchez un organe
+            Glissez pour tourner · pincez ou utilisez + / − pour zoomer · touchez un organe
           </Text>
           <View style={styles.chipRow}>
             {[{ key: 'corps', label: 'Corps entier' }, ...LAYERS].map(({ key, label }) => {
@@ -274,37 +300,6 @@ export default function BodyImpact3D({
             })}
           </View>
 
-          
-          <View style={styles.simRow}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSimProtein((v) => v + 30)}
-              style={[styles.simBtn, { borderColor: colors.primary }]}
-            >
-              <Text style={[styles.simBtnText, { color: colors.primary }]}>+30g Prot.</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSimCups((v) => v + 2)}
-              style={[styles.simBtn, { borderColor: colors.primary }]}
-            >
-              <Text style={[styles.simBtnText, { color: colors.primary }]}>+0,5L Eau</Text>
-            </Pressable>
-          </View>
-
-          {(simProtein > 0 || simCups > 0) && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setSimProtein(0);
-                setSimCups(0);
-              }}
-            >
-              <Text style={[typography.footnote, { color: colors.overGoal, marginTop: 6, textDecorationLine: 'underline' }]}>
-                Réinitialiser la simulation
-              </Text>
-            </Pressable>
-          )}
         </View>
       </View>
     </View>
@@ -362,19 +357,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'capitalize',
   },
-  simRow: {
-    flexDirection: 'row',
+  zoomBar: {
+    position: 'absolute',
+    right: spacing.sm,
+    bottom: spacing.sm,
     gap: 6,
-    marginTop: 4,
   },
-  simBtn: {
+  zoomBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(10,18,15,0.72)',
     borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
-  simBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
+    borderColor: 'rgba(237,235,227,0.35)',
   },
 });

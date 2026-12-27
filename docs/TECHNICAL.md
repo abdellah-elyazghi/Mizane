@@ -104,7 +104,7 @@ Propose des unités usuelles selon l'aliment (unités ménagères marocaines pou
 La recherche suit l'ordre : cache et catalogue local d'abord (`resolveLocalLookup`), puis Open Food Facts (`resolveRemoteLookup`). Hors ligne ou en cas d'échec réseau, le code est mis en file d'attente ; un produit trouvé (même incomplet) est mis en cache, et « introuvable » est transmis tel quel.
 
 ### Vue 3D du corps (`src/components/today/BodyImpact3D.js`)
-Sur l'écran Aujourd'hui, une silhouette 3D (WebView sur mobile, rendu dédié sur le web) a cinq couches affichables (peau, nerfs, muscles, organes, os). `getZoneColor(ratio, colors, isLimit)` colore chaque zone : vert à 85 % de l'objectif ou plus, orange de 45 % à 84 %, neutre en dessous de 45 %, rouge au-delà de 105 % pour une limite. On peut simuler un apport supplémentaire de protéines ou d'eau sans l'enregistrer. Si la 3D ne peut pas s'afficher, un repli en SVG prend le relais.
+Sur l'écran Aujourd'hui, une silhouette 3D (WebView sur mobile, rendu dédié sur le web) a cinq couches affichables (peau, nerfs, muscles, organes, os). `getZoneColor(ratio, colors, isLimit)` colore chaque zone : vert à 85 % de l'objectif ou plus, orange de 45 % à 84 %, neutre en dessous de 45 %, rouge au-delà de 105 % pour une limite. La scène se tourne au doigt et se **zoome** (pincement à deux doigts, molette sur le web, ou boutons + / − de l'application) : le zoom est un multiplicateur de la distance de la caméra, borné entre 0,35 et 1,3 et ramené à 1 quand on change de zone. Si la 3D ne peut pas s'afficher, un repli en SVG prend le relais.
 
 ### Exercices (`src/screens/ExercisesScreen.js`, `src/services/exercisesApi.js`)
 `fetchAllExercises()` télécharge une fois le fichier `exercises.json` de *free-exercise-db* et le garde en mémoire (`cachedExercises`) ; `getExerciseImageUrl(chemin)` construit l'URL d'une image. L'écran filtre en local par texte (nom ou matériel) et par muscle principal. En cas d'échec, l'erreur « Impossible de charger les exercices » est affichée. L'ajout d'une séance crée `{ id, date, name, category, primaryMuscles, equipment, durationMin, caloriesBurned }` et l'enregistre dans AsyncStorage sous `@mizane_workouts`.
@@ -115,6 +115,9 @@ Sur l'écran Aujourd'hui, une silhouette 3D (WebView sur mobile, rendu dédié s
 ### Vue Analytics (`src/utils/analytics.js`, `src/components/history/*`)
 `buildAnalytics` prépare les séries (jours, libellés, poids, moyenne) à partir des repas et du journal de poids ; `calorieChart`, `macroStackChart` et `weightChart` produisent des configurations Chart.js en JSON pur, sans fonction, envoyées telles quelles à Chart.js. Sur mobile, `ChartCanvas` les affiche dans une WebView dont la page HTML embarque la bibliothèque (`chartJsSource.js`, générée par `npm run chartjs:generate`) : aucun réseau n'est nécessaire, et un tableau (`ChartTable`) prend le relais en cas d'échec. Sur le web, `ChartCanvas.web.js` utilise `react-chartjs-2`.
 
+### Rappels et horaires (`src/utils/reminderTimes.js`, `src/services/notifications.js`)
+`reminders` contient `{ hydration, meals, hydrationTimes, mealTimes }`. `parseTime` lit une heure saisie (`8:30`, `08:30`, `8h30`, `8h`) et refuse les valeurs impossibles ; `normalizeHydrationTimes` supprime les doublons, trie et limite à 8 horaires (valeurs par défaut 10:30, 14:30, 17:30) ; `normalizeMealTimes` garde trois horaires (08:00, 12:30, 19:30 par défaut). `scheduleReminders` annule tout puis reprogramme un rappel quotidien par horaire. La fenêtre `ReminderTimesModal` valide les saisies avant d'enregistrer, et les horaires ne sont enregistrés que si la reprogrammation réussit.
+
 ### Alertes (`src/utils/alert.js`)
 `showAlert(titre, message, boutons)` appelle `Alert.alert` sur mobile ; sur le web, où `Alert.alert` ne fait rien, il utilise `window.alert` et `window.confirm`.
 
@@ -122,6 +125,7 @@ Sur l'écran Aujourd'hui, une silhouette 3D (WebView sur mobile, rendu dédié s
 - Les séances d'exercice sont stockées sous une clé unique, commune à tous les comptes de l'appareil, et ne sont pas incluses dans la sauvegarde JSON, l'export CSV ni le PDF.
 - Le catalogue d'exercices demande une connexion internet ; il n'a pas de test automatisé, de même que `dailyBalance`.
 - `ExercisesScreen.js` utilise `Alert.alert` directement (muet sur le web).
+- Le zoom par pincement de la vue 3D s'appuie sur les événements tactiles de la WebView : il a été écrit et compilé, mais doit être vérifié sur un vrai téléphone (test manuel 51).
 
 ## 8. Thème
 

@@ -12,19 +12,31 @@ const PAGES = [
     key: 'welcome',
     icon: null,
     title: 'Bienvenue sur Mizane',
-    text: 'Votre balance nutritionnelle au quotidien : suivez ce que vous mangez simplement, sans compte en ligne.',
+    text: 'Votre balance nutritionnelle et sportive : suivez ce que vous mangez et ce que vous dépensez, sans compte en ligne.',
   },
   {
     key: 'scan',
     icon: 'scan-outline',
-    title: 'Scannez, c’est ajouté',
-    text: 'Scannez le code-barres d’un produit pour voir ses valeurs nutritionnelles et l’ajouter à votre journal en quelques secondes.',
+    title: 'Scannez ou cherchez',
+    text: 'Scannez un code-barres ou cherchez un aliment par son nom. Le catalogue intégré (aliments suisses, plats marocains) répond même sans réseau.',
   },
   {
-    key: 'offline',
-    icon: 'cloud-offline-outline',
-    title: 'Même sans réseau',
-    text: 'Retrouvez vos produits déjà scannés, même sans réseau. Votre journal reste utilisable hors-ligne.',
+    key: 'exercises',
+    icon: 'barbell-outline',
+    title: 'Exercices et bilan du jour',
+    text: 'Ajoutez vos séances : Mizane estime les calories brûlées et calcule votre bilan du jour, repas moins exercices.',
+  },
+  {
+    key: 'body',
+    icon: 'body-outline',
+    title: 'Votre corps en 3D',
+    text: 'Une silhouette qui change de couleur selon vos objectifs du jour. Glissez pour la tourner, pincez pour zoomer, touchez un organe pour voir son détail.',
+  },
+  {
+    key: 'data',
+    icon: 'shield-checkmark-outline',
+    title: 'Vos données restent chez vous',
+    text: 'Rappels réglés à vos horaires, historique en graphiques, export CSV ou PDF et sauvegarde JSON. Rien n’est envoyé à un serveur Mizane.',
   },
 ];
 

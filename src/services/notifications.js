@@ -1,18 +1,9 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { MEAL_LABELS, normalizeHydrationTimes, normalizeMealTimes } from '../utils/reminderTimes';
 
-// Rappels locaux (aucun serveur) : programmés chaque jour à heure fixe.
-export const HYDRATION_TIMES = [
-  { hour: 10, minute: 30 },
-  { hour: 14, minute: 30 },
-  { hour: 17, minute: 30 },
-];
-
-export const MEAL_TIMES = [
-  { hour: 8, minute: 0, label: 'petit-déjeuner' },
-  { hour: 12, minute: 30, label: 'déjeuner' },
-  { hour: 19, minute: 30, label: 'dîner' },
-];
+// Rappels locaux (aucun serveur) : programmés chaque jour, aux horaires choisis par l'utilisateur
+// (par défaut : 10:30, 14:30 et 17:30 pour l'eau ; 08:00, 12:30 et 19:30 pour les repas).
 
 const CHANNEL_ID = 'mizane-rappels';
 
@@ -69,9 +60,9 @@ function dailyTrigger({ hour, minute }) {
   };
 }
 
-// Reprogramme tous les rappels selon les interrupteurs choisis.
+// Reprogramme tous les rappels selon les interrupteurs et les horaires choisis.
 // Renvoie { ok: true } ou { ok: false, reason: 'PERMISSION' | 'ERROR' }.
-export async function scheduleReminders({ hydration = false, meals = false }) {
+export async function scheduleReminders({ hydration = false, meals = false, hydrationTimes, mealTimes }) {
   try {
     await cancelAllReminders();
     if (!hydration && !meals) return { ok: true };
@@ -80,7 +71,7 @@ export async function scheduleReminders({ hydration = false, meals = false }) {
     if (!granted) return { ok: false, reason: 'PERMISSION' };
 
     if (hydration) {
-      for (const time of HYDRATION_TIMES) {
+      for (const time of normalizeHydrationTimes(hydrationTimes)) {
         await Notifications.scheduleNotificationAsync({
           content: { title: 'Pensez à boire', body: 'Un verre d’eau pour rester hydraté.' },
           trigger: dailyTrigger(time),
@@ -88,10 +79,11 @@ export async function scheduleReminders({ hydration = false, meals = false }) {
       }
     }
     if (meals) {
-      for (const time of MEAL_TIMES) {
+      const times = normalizeMealTimes(mealTimes);
+      for (let i = 0; i < times.length; i++) {
         await Notifications.scheduleNotificationAsync({
-          content: { title: 'Mizane', body: `C’est l’heure du ${time.label} : pensez à l’ajouter à votre journal.` },
-          trigger: dailyTrigger(time),
+          content: { title: 'Mizane', body: `C’est l’heure du ${MEAL_LABELS[i]} : pensez à l’ajouter à votre journal.` },
+          trigger: dailyTrigger(times[i]),
         });
       }
     }

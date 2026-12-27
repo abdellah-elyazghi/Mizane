@@ -1,7 +1,7 @@
 # Guide utilisateur — Mizane
 
 ## Premiers pas
-1. **Introduction** : 3 écrans à la première ouverture (« Passer » possible). Pour la revoir : Profil → *Revoir l'introduction*.
+1. **Introduction** : 5 écrans à la première ouverture (« Passer » possible). Pour la revoir : Profil → *Revoir l'introduction*.
 2. **Créer un compte** : nom, email, mot de passe (8 caractères minimum), confirmation. Le mot de passe ne peut pas être récupéré : notez-le.
 3. **Connexion** : après 5 mots de passe erronés, la connexion est bloquée 5 minutes.
 
@@ -10,7 +10,7 @@
 - Quatre sections de repas : bouton **Ajouter** pour scanner directement dans la bonne section ; touchez un repas pour le modifier.
 - Eau : boutons +/−. Ajout rapide (nom, calories, et protéines / glucides / lipides si vous les connaissez) et combos pour les repas fréquents.
 - Glissez un repas pour le supprimer : une confirmation est demandée.
-- **Corps 3D** : la silhouette change de couleur selon vos objectifs du jour (vert : atteint, orange : en progression, neutre : apport faible, rouge : limite dépassée). Choisissez les couches à afficher (peau, nerfs, muscles, organes, os) et simulez un apport de protéines ou d'eau pour voir l'effet, sans rien enregistrer.
+- **Corps 3D** : la silhouette change de couleur selon vos objectifs du jour (vert : atteint, orange : en progression, neutre : apport faible, rouge : limite dépassée). Choisissez les couches à afficher (peau, nerfs, muscles, organes, os). Glissez pour tourner la silhouette, **pincez à deux doigts pour zoomer** (ou utilisez les boutons **+**, **−** et le bouton de remise à zéro en bas à droite de la scène), et touchez un organe pour voir son détail.
 - Flèches pour changer de jour (pas de jours futurs).
 
 ### Bilan du jour et exercices
@@ -29,7 +29,7 @@ Si des repas existent dans les 14 jours précédents, un bouton à icône de cop
 
 ## Exercices
 L'onglet **Exercices** charge un catalogue d'exercices (connexion internet nécessaire) avec images.
-1. Cherchez par nom ou matériel, ou filtrez par muscle (jambes, pecs, dos, épaules, biceps, triceps, abdos).
+1. La liste complète s'affiche au départ. Cherchez par nom ou matériel (par exemple « squat »), ou filtrez par muscle (jambes, pecs, dos, épaules, biceps, triceps, abdos).
 2. Touchez un exercice, saisissez la **durée** en minutes, puis ajoutez-le.
 3. Les calories brûlées sont **estimées** : effort moyen du type d'exercice × votre poids × durée. C'est une estimation, pas une mesure.
 4. La séance apparaît dans la section EXERCICE d'Aujourd'hui et dans le bilan du jour.
@@ -56,8 +56,16 @@ Objectifs (calculateur), objectif de poids, rappels (eau, repas), thème, change
 - **Sauvegarder mes données (JSON)** : le téléphone vous propose de partager un texte. Envoyez-le-vous (mail, note, messagerie) et conservez-le.
 - **Restaurer une sauvegarde** : collez ce texte dans la fenêtre puis *Restaurer*. Vos repas, produits, objectifs, poids et favoris actuels sont **remplacés** par ceux de la sauvegarde. Le mot de passe n'est jamais inclus.
 
+### Rappels aux horaires de votre choix
+Dans **Profil → Rappels**, activez les rappels d'hydratation et de repas. Touchez ensuite **Horaires d'hydratation** ou **Horaires des repas** pour les régler :
+- **Hydratation** : de 1 à 8 horaires de votre choix. Ajoutez-en avec *Ajouter un horaire*, supprimez-en avec la croix.
+- **Repas** : un horaire pour le petit-déjeuner, un pour le déjeuner et un pour le dîner.
+- Écrivez l'heure au format 24 h : `08:30`, `8:30` ou `8h30`. Une heure impossible est refusée avec un message.
+- *Rétablir les horaires par défaut* remet 10:30 · 14:30 · 17:30 (eau) et 08:00 · 12:30 · 19:30 (repas).
+- Les rappels déjà activés sont reprogrammés dès que vous enregistrez. L'application doit être autorisée à envoyer des notifications.
+
 ## À propos
-Tout en bas du Profil, *À propos de Mizane* affiche la version, l'équipe, l'encadrante, la mention de la licence **Open Food Facts (ODbL)** et un résumé de ce qui est fait pour protéger vos données.
+Tout en bas du Profil, *À propos de Mizane* affiche la version, les **nouveautés** de cette version, l'équipe, l'encadrante, les sources des données (Open Food Facts sous licence **ODbL**, base suisse des aliments, catalogue d'exercices), un résumé de ce qui est fait pour protéger vos données et le lien vers le code source.
 
 ## Problèmes fréquents
 | Problème | Solution |
@@ -65,6 +73,7 @@ Tout en bas du Profil, *À propos de Mizane* affiche la version, l'équipe, l'en
 | Caméra noire | Autoriser la caméra dans les réglages du téléphone |
 | « Produit introuvable » | Vérifier le code, ou créer le produit |
 | Pas de rappels | Autoriser les notifications ; non fiable dans Expo Go sur Android |
+| Un rappel ne sonne pas à la bonne heure | Vérifier l'horaire dans Profil → Horaires (format 24 h), puis le réenregistrer pour reprogrammer |
 | Mot de passe oublié | Non récupérable : créer un nouveau compte |
 | « Ce texte n'est pas une sauvegarde valide » | Copier la sauvegarde en entier, de `{` jusqu'au dernier `}` |
 | Le PDF ne se crée pas | Réessayer ; vérifier que le téléphone propose le partage de fichiers |

@@ -48,7 +48,7 @@ export default function ExercisesScreen({
   const [exercises, setExercises] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [query, setQuery] = useState('squat');
+  const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState('all');
   const [selected, setSelected] = useState(null);
   const [durationMin, setDurationMin] = useState('30');
@@ -214,6 +214,9 @@ export default function ExercisesScreen({
           data={filtered}
           keyExtractor={(item) => item.id || item.name}
           renderItem={renderItem}
+          initialNumToRender={12}
+          windowSize={7}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <Text style={styles.count}>
